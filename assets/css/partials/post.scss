@@ -70,8 +70,10 @@
 }
 
 .post-meta {
-  display: flow;
+  display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2px;
   margin: 4px 0;
 
   span {
