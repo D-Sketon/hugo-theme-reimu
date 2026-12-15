@@ -262,7 +262,7 @@ banner: "images/banner.webp"
 
 Favicon 保存于 `themes/hugo-theme-reimu/static/favicon.ico`，可自行覆盖替换；图片的更新可能受到 Hugo 和浏览器缓存的影响，请清理 Hugo 缓存（`hugo --cleanDestinationDir`）和浏览器缓存后刷新确认更改，建议使用其他浏览器预览效果
 
-#### 文章总结
+#### 文章摘要
 
 默认关闭，可选择在副标题或者文章开头显示文章摘要
 
@@ -738,7 +738,7 @@ rss:
 Icon 默认使用本项目提供的 Iconfont
 
 ```yml
-icon_font: 4552607_a0oqhord1y
+icon_font: 4552607_q6arz11dnbh
 ```
 
 如果想要继续使用 Font Awesome 图标，请将 `icon_font` 设置为 `false`，此时会使用 `vendor.yml` 中对应的 Font Awesome
@@ -1122,7 +1122,7 @@ injector:
 
 #### Pangu 自动分割 （v0.7.0+）
 
-默认关闭，自动替你在文章中所有的中文字和半形的英文、数字、符号之间插入空白。
+默认关闭，自动替你在文章中所有的中文字和半角的英文、数字、符号之间插入空白。
 
 ```yml
 pangu:

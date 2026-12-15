@@ -224,7 +224,7 @@ reimu_cursor:
     pointer: ../images/cursor/reimu-cursor-pointer.png
     text: ../images/cursor/reimu-cursor-text.png
 
-icon_font: 4552607_ex15nbittbh
+icon_font: 4552607_q6arz11dnbh
 
 # Font loading strategy
 # Custom Font -> Google Fonts -> Local FallBack Font

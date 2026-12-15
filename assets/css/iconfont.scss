@@ -307,6 +307,12 @@ $icon-url: "//at.alicdn.com/t/c/font_#{$icon_font}.woff2";
   }
 }
 
+@if index($social-keys, "mastodon") or $triangle-badge-icon == "mastodon" {
+  .icon-mastodon:before {
+    content: "\e64c";
+  }
+}
+
 @if index($social-keys, "stackoverflow") or
   $triangle-badge-icon ==
   "stackoverflow"

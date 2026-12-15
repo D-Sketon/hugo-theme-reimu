@@ -723,7 +723,7 @@ rss:
 Icons default to using the Iconfont provided by this project:
 
 ```yml
-icon_font: 4552607_a0oqhord1y
+icon_font: 4552607_q6arz11dnbh
 ```
 
 If you want to continue using Font Awesome icons, set `icon_font` to `false`. This will use the corresponding Font Awesome configuration from `vendor.yml`:
