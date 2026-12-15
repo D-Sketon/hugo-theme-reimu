@@ -1,3 +1,89 @@
+## 0.16.2
+
+**2026-12-16**
+
+### 修复
+
+- 修复首页、归档页与分类标签页在 `date-reverse` 排序下因文章 `weight` 导致的顺序错乱，现在先排序再分页
+- 修复播放器配置中 `volume` 为 `0`、`mutex` 为 `false` 时被默认值覆盖的问题
+- 修复文章副标题为 map 结构时被误当作字符串渲染的问题
+- 修复创建时间与更新时间相同时仍重复显示更新时间的问题
+- 修复窄屏下文章卡片元信息被截断的问题，现在会自动换行
+
+### 特性
+
+- 新增 Mastodon 社交图标与 `rel="me"` 验证支持
+  ```yaml
+  social:
+    mastodon: https://yourserver.tld/@yourname
+  ```
+- Giscus 支持在文章 front matter 中覆盖 `giscus.mapping`，并新增 `giscus.term` 用于指定讨论标识；全局默认 `mapping` 调整为 `pathname`
+  ```yaml
+  giscus:
+    mapping: pathname
+  ```
+  ```yaml
+  ---
+  title: 示例文章
+  giscus:
+    mapping: specific
+    term: "post-7f01358d-c8ee-43ae-97bc-783ad61f23d6"
+  ---
+  ```
+  - 需要稳定关联讨论时可使用 `specific` 模式并填写 `term`；多语言版本可复用同一标识
+  - `number` 模式下 `term` 为 Discussion 编号
+
+### 重构
+
+- 移除 `internal_theme` 中的 `--highlight-yellow` 配置及对应高亮色变量
+- 优化内部代码结构：统一主题色应用逻辑、简化 Service Worker 缓存流程，并移除 Mermaid 渲染不再需要的 DOMPurify 依赖
+
+### 杂项
+
+- 优化阴影与过渡动效：统一阴影变量、缩短过渡时间，AOS 动画调整为 700ms / `ease-out-cubic`，头像改为圆角
+
+---
+
+### Fixes
+
+- Fixed archive, category/tag, and home page ordering being incorrect with `date-reverse` when posts have `weight`; pages are now sorted before pagination
+- Fixed player config where `volume: 0` and `mutex: false` were overwritten by default values
+- Fixed a map-shaped article subtitle being rendered as a string
+- Fixed the update time still being shown when it is identical to the creation time
+- Fixed post meta being clipped on narrow screens; it now wraps automatically
+
+### Features
+
+- Added Mastodon social icon and `rel="me"` verification support
+  ```yaml
+  social:
+    mastodon: https://yourserver.tld/@yourname
+  ```
+- Giscus now supports overriding `giscus.mapping` in article front matter and a new `giscus.term` for a stable discussion identifier; the global default `mapping` is now `pathname`
+  ```yaml
+  giscus:
+    mapping: pathname
+  ```
+  ```yaml
+  ---
+  title: Example Post
+  giscus:
+    mapping: specific
+    term: "post-7f01358d-c8ee-43ae-97bc-783ad61f23d6"
+  ---
+  ```
+  - Use `specific` mode with a `term` to keep discussions stable; translations of the same article can share the identifier
+  - In `number` mode, `term` is the Discussion number
+
+### Refactor
+
+- Removed the `--highlight-yellow` config from `internal_theme` and its related highlight color variables
+- Cleaned up internal code: unified theme color application, simplified Service Worker caching, and removed the DOMPurify dependency no longer needed by Mermaid rendering
+
+### Miscellaneous
+
+- Refined shadows and transitions: unified shadow variables, shortened transition durations, changed AOS animation to 700ms / `ease-out-cubic`, and made avatars rounded
+
 ## 0.16.1
 
 **2026-08-02**
