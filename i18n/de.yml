@@ -1,0 +1,80 @@
+categories: Kategorien
+search: Suche
+tags: Tags
+tagcloud: Tag-Wolke
+prev: Zurück
+next: Weiter
+comment: Kommentare
+reading: Aufrufe
+archive_a: Archiv
+recent_posts: Letzte Beiträge
+newer: neuer
+older: älter
+powered_by: Erstellt mit
+rss_feed: RSS-Feed
+category: Kategorie
+tag: Tag
+toc: Inhalt
+more: Mehr
+
+sidebar:
+  post: Posts
+  category: Kategorien
+  tag: Tags
+
+not_found:
+  title: 4 0 4 (ﾟ⊿ﾟ)ﾂ
+  subtitle: NICHT GEFUNDEN
+
+post:
+  count:
+    one: "{{- . }} Wort"
+    other: "{{- . }} Wörter"
+  time:
+    one: "{{- . }} Minute"
+    other: "{{- . }} Minuten"
+
+busuanzi:
+  pv: Anzahl Besuche
+  uv: Anzahl Besucher
+
+sticky: Sticky
+
+service_worker:
+  title: Neue Version gefunden
+  content: Die Webseite scheint neuen Inhalt zu haben, möchtest du aktualisieren?
+  confirm: Aktualisieren
+  cancel: Abbrechen
+
+sponsor: Sponsor
+
+home_categories:
+  count: 
+    one: "{{- . }} Post"
+    other: "{{- . }} Posts"
+
+article_copyright:
+  author: "Autor: "
+  permalink: "Permalink: "
+  title: "Titel: "
+  date: "Veröffentlicht: "
+  updated: "Aktualisiert: "
+  license: "Lizenz: "
+  license_content: "Alle Beiträge in diesem Blog stehen unter der Lizenz {{ . }}, sofern nicht anders angegeben. Bitte gib bei einer Weiterverwendung die Quelle an!"
+
+multi_language:
+  not_found: Dieser Beitrag hat noch keine Übersetzung in diese Sprache.
+
+rss:
+  author: "Autor: {{ .name }}({{ .email }})"
+  date: Veröffentlicht am {{ .pubDate }} unter {{ .content }}, zuletzt geändert am {{ .lastmod }}
+
+algolia:
+  input_placeholder: "Suchen....."
+  hits_empty: "Keine Ergebnisse gefunden für 「${query}」"
+  hits_stats: "${hits} Ergebnisse gefunden (in ${time} ms)"
+
+heat_map_card:
+  no_articles: Keine Artikel
+  words: Wort(e)
+  total_articles: "$1 Artikel, $2 Wort(e))"
