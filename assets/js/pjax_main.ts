@@ -56,22 +56,16 @@ requestAnimationFrame(() => {
 });
 
 // anchor
+const anchorIcon = window.siteConfig?.anchor_icon;
+const defaultAnchorIcon = window.siteConfig?.icon_font ? "&#xe635;" : "&#xf292;";
 _$$(
   ".article-entry h1>a.header-anchor, .article-entry h2>a.header-anchor, .article-entry h3>a.header-anchor, .article-entry h4>a.header-anchor, .article-entry h5>a.header-anchor, .article-entry h6>a.header-anchor",
 ).forEach((element) => {
-  if (window.siteConfig.icon_font) {
-    element.innerHTML = window.siteConfig.anchor_icon
-      ? `&#x${window.siteConfig.anchor_icon};`
-      : window.siteConfig.anchor_icon === false
-        ? ""
-        : "&#xe635;";
-  } else {
-    element.innerHTML = window.siteConfig.anchor_icon
-      ? `&#x${window.siteConfig.anchor_icon};`
-      : window.siteConfig.anchor_icon === false
-        ? ""
-        : "&#xf292;";
-  }
+  element.innerHTML = anchorIcon
+    ? `&#x${anchorIcon};`
+    : anchorIcon === false
+      ? ""
+      : defaultAnchorIcon;
 });
 
 // lightbox
@@ -84,13 +78,12 @@ _$$(
     )
       return;
     const a = document.createElement("a");
-    a.href ? (a.href = element.src) : a.setAttribute("href", element.src);
+    a.href = element.src;
     a.dataset.pswpWidth = element.naturalWidth as any;
     a.dataset.pswpHeight = element.naturalHeight as any;
     a.target = "_blank";
     a.classList.add("article-gallery-item");
-    element.parentNode?.insertBefore(a, element);
-    element.parentNode?.removeChild(element);
+    element.replaceWith(a);
     a.appendChild(element);
   },
 );
@@ -100,8 +93,7 @@ _$$(".article-entry table").forEach((element) => {
   if (element.closest("div.highlight")) return;
   const wrapper = document.createElement("div");
   wrapper.classList.add("table-wrapper");
-  element.parentNode?.insertBefore(wrapper, element);
-  element.parentNode?.removeChild(element);
+  element.before(wrapper);
   wrapper.appendChild(element);
 });
 
@@ -129,39 +121,32 @@ _$("#mask")
     _$("#mask").classList.add("hide");
   });
 
+const setSidebarMode = (showToc: boolean) => {
+  _$$(".sidebar-toc-btn").forEach((element) =>
+    element.classList.toggle("current", showToc),
+  );
+  _$$(".sidebar-common-btn").forEach((element) =>
+    element.classList.toggle("current", !showToc),
+  );
+  _$$(".sidebar-toc-sidebar").forEach((element) =>
+    element.classList.toggle("hidden", !showToc),
+  );
+  _$$(".sidebar-common-sidebar").forEach((element) =>
+    element.classList.toggle("hidden", showToc),
+  );
+};
+
 _$$(".sidebar-toc-btn").forEach((element) => {
   element.off("click").on("click", function () {
     if (this.classList.contains("current")) return;
-    _$$(".sidebar-toc-btn").forEach((element) =>
-      element.classList.add("current"),
-    );
-    _$$(".sidebar-common-btn").forEach((element) =>
-      element.classList.remove("current"),
-    );
-    _$$(".sidebar-toc-sidebar").forEach((element) =>
-      element.classList.remove("hidden"),
-    );
-    _$$(".sidebar-common-sidebar").forEach((element) =>
-      element.classList.add("hidden"),
-    );
+    setSidebarMode(true);
   });
 });
 
 _$$(".sidebar-common-btn").forEach((element) => {
   element.off("click").on("click", function () {
     if (this.classList.contains("current")) return;
-    _$$(".sidebar-common-btn").forEach((element) =>
-      element.classList.add("current"),
-    );
-    _$$(".sidebar-toc-btn").forEach((element) =>
-      element.classList.remove("current"),
-    );
-    _$$(".sidebar-common-sidebar").forEach((element) =>
-      element.classList.remove("hidden"),
-    );
-    _$$(".sidebar-toc-sidebar").forEach((element) =>
-      element.classList.add("hidden"),
-    );
+    setSidebarMode(false);
   });
 });
 
@@ -200,8 +185,9 @@ _$$(".sidebar-common-btn").forEach((element) => {
 );
 
 // to top
-var sidebarTop = _$(".sidebar-top");
-if (sidebarTop) {
+(() => {
+  const sidebarTop = _$(".sidebar-top");
+  if (!sidebarTop) return;
   sidebarTop.style.transition = "opacity 1s";
   sidebarTop.off("click").on("click", () => {
     window.scrollTo({
@@ -209,66 +195,64 @@ if (sidebarTop) {
       behavior: "smooth",
     });
   });
-  if (document.documentElement.scrollTop < 10) {
-    sidebarTop.style.opacity = "0";
+
+  const updateOpacity = () => {
+    sidebarTop.style.opacity =
+      document.documentElement.scrollTop < 10 ? "0" : "1";
+  };
+  updateOpacity();
+
+  if ((window as any).__reimuSidebarTopScrollHandler) {
+    window.off("scroll", (window as any).__reimuSidebarTopScrollHandler);
   }
-}
+  (window as any).__reimuSidebarTopScrollHandler = updateOpacity;
+  window.on("scroll", updateOpacity);
+})();
 
-var __sidebarTopScrollHandler;
-
-if (__sidebarTopScrollHandler) {
-  window.off("scroll", __sidebarTopScrollHandler);
-}
-
-__sidebarTopScrollHandler = () => {
-  const sidebarTop = _$(".sidebar-top")!;
-  if (document.documentElement.scrollTop < 10) {
-    sidebarTop.style.opacity = "0";
+// toc
+const closeMobileNav = (delay = 0) => {
+  if (isMobileNavAnim || !document.body.classList.contains("mobile-nav-on"))
+    return;
+  const close = () => {
+    document.body.classList.remove("mobile-nav-on");
+    _$("#mask").classList.add("hide");
+  };
+  if (delay) {
+    setTimeout(close, delay);
   } else {
-    sidebarTop.style.opacity = "1";
+    close();
   }
 };
 
-window.on("scroll", __sidebarTopScrollHandler);
-
-// toc
 _$$("#mobile-nav #TableOfContents li").forEach((element) => {
-  element.off("click").on("click", () => {
-    if (isMobileNavAnim || !document.body.classList.contains("mobile-nav-on"))
-      return;
-    document.body.classList.remove("mobile-nav-on");
-    _$("#mask").classList.add("hide");
-  });
+  element.off("click").on("click", () => closeMobileNav());
 });
 
 _$$("#mobile-nav .sidebar-menu-link-dummy").forEach((element) => {
-  element.off("click").on("click", () => {
-    if (isMobileNavAnim || !document.body.classList.contains("mobile-nav-on"))
-      return;
-    setTimeout(() => {
-      document.body.classList.remove("mobile-nav-on");
-      _$("#mask").classList.add("hide");
-    }, 200);
-  });
+  element.off("click").on("click", () => closeMobileNav(200));
 });
 
 function tocInit() {
-  if (!_$("#sidebar")) return;
+  const sidebar = _$("#sidebar");
+  if (!sidebar) return;
   const navItems =
-    getComputedStyle(_$("#sidebar")!).display === "block"
+    getComputedStyle(sidebar).display === "block"
       ? _$$("#sidebar .sidebar-toc-wrapper li")
       : _$$("#mobile-nav .sidebar-toc-wrapper li");
   if (!navItems.length) return;
 
   let activeLock = null;
+  const getAnchorId = (link: Element) =>
+    decodeURI(link.getAttribute("href") || "").slice(1);
 
   const anchorScroll = (event, index) => {
     event.preventDefault();
     const target = document.getElementById(
-      decodeURI(event.currentTarget.getAttribute("href")).slice(1),
+      getAnchorId(event.currentTarget),
     );
+    if (!target) return;
     activeLock = index;
-    scrollIntoViewAndWait(target!).then(() => {
+    scrollIntoViewAndWait(target).then(() => {
       activateNavByIndex(index);
       activeLock = null;
     });
@@ -276,10 +260,9 @@ function tocInit() {
 
   const sections = [...navItems].map((element, index) => {
     const link = element.querySelector("a");
-    link!.off("click").on("click", (e) => anchorScroll(e, index));
-    const anchor = document.getElementById(
-      decodeURI(link.getAttribute("href")).slice(1),
-    );
+    if (!link) return null;
+    link.off("click").on("click", (e) => anchorScroll(e, index));
+    const anchor = document.getElementById(getAnchorId(link));
     if (!anchor) return null;
     const alink = anchor.querySelector("a");
     alink?.off("click").on("click", (e) => anchorScroll(e, index));
@@ -304,21 +287,23 @@ function tocInit() {
 
     let parent = target.parentNode as HTMLElement;
 
-    while (!parent.matches(".sidebar-toc-sidebar")) {
+    while (parent && !parent.matches(".sidebar-toc-sidebar")) {
       if (parent.matches("li")) {
         parent.classList.add("active");
-        const t = document.getElementById(
-          decodeURI(parent.querySelector("a").getAttribute("href").slice(1)),
-        );
-        if (t) {
-          t.classList.add("active");
+        const parentLink = parent.querySelector("a");
+        if (parentLink) {
+          const t = document.getElementById(getAnchorId(parentLink));
+          if (t) {
+            t.classList.add("active");
+          }
         }
       }
       parent = parent.parentNode as HTMLElement;
     }
     // Scrolling to center active TOC element if TOC content is taller than viewport.
-    if (_$(".sidebar-toc-sidebar").classList.contains("hidden")) {
-      const tocWrapper = _$(".sidebar-toc-wrapper");
+    const tocSidebar = _$(".sidebar-toc-sidebar");
+    const tocWrapper = _$(".sidebar-toc-wrapper");
+    if (tocSidebar && !tocSidebar.classList.contains("hidden") && tocWrapper) {
       tocWrapper.scrollTo({
         top:
           tocWrapper.scrollTop + target.offsetTop - tocWrapper.offsetHeight / 2,
@@ -367,17 +352,16 @@ tocInit();
 
 _$(".sponsor-button")
   ?.off("click")
-  .on("click", () => {
-    _$(".sponsor-button")?.classList.toggle("active");
+  .on("click", function (this: HTMLElement) {
+    this.classList.toggle("active");
     _$(".sponsor-tip")?.classList.toggle("active");
     _$(".sponsor-qr")?.classList.toggle("active");
   });
 
-var shareWeixinHandler: (e: any) => void;
-if (shareWeixinHandler) {
-  document.off("click", shareWeixinHandler);
+if ((window as any).__reimuShareWeixinHandler) {
+  document.off("click", (window as any).__reimuShareWeixinHandler);
 }
-shareWeixinHandler = (e) => {
+(window as any).__reimuShareWeixinHandler = (e) => {
   if (e.target.closest(".share-icon.icon-weixin")) return;
   const sw = _$("#share-weixin") as HTMLElement | null;
   if (sw && sw.classList.contains("active")) {
@@ -392,7 +376,7 @@ shareWeixinHandler = (e) => {
     );
   }
 };
-document.on("click", shareWeixinHandler);
+document.on("click", (window as any).__reimuShareWeixinHandler);
 
 _$(".share-icon.icon-weixin")
   ?.off("click")
@@ -498,7 +482,7 @@ _$(".share-icon.icon-weixin")
   });
 
 const imgElement = _$("#header > img") as HTMLImageElement;
-if (imgElement.src || imgElement.style.background) {
+if (imgElement?.src || imgElement?.style.background) {
   window.bannerElement = imgElement;
 } else {
   window.bannerElement = _$("#header > picture img") as HTMLImageElement;
