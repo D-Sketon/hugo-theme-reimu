@@ -192,7 +192,10 @@ window.addEventListener("pjax:success", () => {
 });
 window.addEventListener("pjax:complete", () => {
   _$("#header-nav")?.classList.remove("header-nav-hidden");
-  const mode = window.localStorage.getItem("dark_mode");
+  const mode =
+    window.localStorage.getItem("dark_mode") ||
+    document.documentElement.getAttribute("data-theme-mode") ||
+    "auto";
   document.body.dispatchEvent(
     new CustomEvent("reimu:theme-set", {
       detail: {
@@ -200,7 +203,7 @@ window.addEventListener("pjax:complete", () => {
           mode === "true" ||
           (mode === "auto" &&
             window.matchMedia("(prefers-color-scheme: dark)").matches),
-        mode: mode || "auto",
+        mode,
       },
     })
   );
