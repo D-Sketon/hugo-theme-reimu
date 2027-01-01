@@ -70,19 +70,51 @@
 {{- end -}}
 
 {{- if $params.firework.enable -}}
-<script>
-  var setupFirework = () => {
-    if (!{{ $params.firework.disable_on_mobile | default false }} || !window.matchMedia('(max-width: 768px)').matches) {
-      if (window.firework) {
-        const options = JSON.parse({{ $params.firework.options | jsonify }});
-        options.excludeElements = options.excludeelements;
-        delete options.excludeelements;
-        window.firework(options);
+  {{- $fireworkSrc := index (partial "helpers/vendorCdn.html" (dict "item" $js.firework "ctx" $site)) 0 -}}
+  {{- $fireworkIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $js.firework)) 0 -}}
+  <script>
+    (() => {
+      const fireworkConfig = {
+        disableOnMobile: {{ $params.firework.disable_on_mobile | default false }},
+        src: "{{ $fireworkSrc }}",
+        integrity: "{{ $fireworkIntegrity }}",
+        options: JSON.parse({{ $params.firework.options | jsonify }}),
+      };
+
+      if (fireworkConfig.disableOnMobile && window.matchMedia("(max-width: 768px)").matches) {
+        return;
       }
-    }
-  }
-</script>
-  {{- partial "helpers/cdnJs.html" (dict "name" "firework" "ctx" . "defer" true "onload" "setupFirework()") -}}
+
+      if (window.__reimuFireworkInitialized) return;
+      window.__reimuFireworkInitialized = true;
+
+      const initFirework = async () => {
+        try {
+          await loadScriptOnce(fireworkConfig.src, fireworkConfig.integrity);
+          const options = fireworkConfig.options;
+          options.excludeElements = options.excludeelements;
+          delete options.excludeelements;
+          window.firework?.(options);
+        } catch (error) {
+          console.error(error);
+        }
+      };
+
+      const startFirework = () => {
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(initFirework, { timeout: 2000 });
+        } else {
+          setTimeout(initFirework, 0);
+        }
+      };
+
+      if (document.readyState === "complete") {
+        startFirework();
+      } else {
+        window.addEventListener("load", startFirework, { once: true });
+      }
+    })();
+  </script>
 {{- end -}}
 
 {{- if $params.pjax.enable -}}
