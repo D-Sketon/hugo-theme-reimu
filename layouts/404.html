@@ -34,7 +34,7 @@ data-theme-mode="{{ $dm.mode }}">
           <div id="reimu-hits"></div>
           <div id="reimu-pagination" class="reimu-pagination"></div>
         </div>
-        <img class="reimu-bg" src="{{ "images/reimu.png" | relURL }}"/>
+        <img class="reimu-bg" src="{{ "images/reimu.png" | relURL }}" loading="lazy" decoding="async" fetchpriority="low"/>
       </div>
     </div>
   {{- end -}}

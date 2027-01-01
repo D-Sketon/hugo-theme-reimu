@@ -43,26 +43,29 @@
     >
       {{- if and $page.Params.cover (not (hasPrefix $page.Params.cover "rgb")) -}}
         <img
-          data-src="{{ $page.Params.cover | relURL }}"
-          data-sizes="auto"
-          alt="{{ .Title }}"
-          class="lazyload"
+          src="{{ $page.Params.cover | relURL }}"
+          loading="lazy"
+          decoding="async"
+          fetchpriority="low"
+          alt="{{ $page.Title }}"
         />
       {{- else -}}
         {{- $cover := partial "helpers/randomCover.html" $ctx -}}
         {{- if $cover -}}
           <img
-            data-src="{{ $cover | relURL }}"
-            data-sizes="auto"
+            src="{{ $cover | relURL }}"
+            loading="lazy"
+            decoding="async"
+            fetchpriority="low"
             alt="{{ $page.Title }}"
-            class="lazyload"
           />
         {{- else -}}
           <img
-            data-src="{{ $ctx.Site.Params.banner | relURL }}"
-            data-sizes="auto"
+            src="{{ $ctx.Site.Params.banner | relURL }}"
+            loading="lazy"
+            decoding="async"
+            fetchpriority="low"
             alt="{{ $page.Title }}"
-            class="lazyload"
           />
         {{- end -}}
       {{- end -}}

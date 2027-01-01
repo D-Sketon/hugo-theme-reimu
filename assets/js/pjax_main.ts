@@ -175,14 +175,27 @@ _$$(".sidebar-common-btn").forEach((element) => {
   });
 })();
 
-// lazyload
+// native lazy loading
 (_$$(".article-entry img") as unknown as HTMLImageElement[]).forEach(
   (element) => {
-    if (element.classList.contains("lazyload")) return;
-    element.classList.add("lazyload");
-    element.setAttribute("data-src", element.src);
-    element.setAttribute("data-sizes", "auto");
-    element.removeAttribute("src");
+    element.setAttribute("loading", "lazy");
+    element.setAttribute("decoding", "async");
+    element.setAttribute("fetchpriority", "low");
+  },
+);
+
+// mark lazy images as loaded for fade-in animations
+(_$$("img[loading='lazy']") as unknown as HTMLImageElement[]).forEach(
+  (element) => {
+    const markLoaded = () => element.classList.add("lazyloaded");
+    if (element.complete) {
+      markLoaded();
+      return;
+    }
+    if ((element.dataset as any).lazyBound) return;
+    (element.dataset as any).lazyBound = "true";
+    element.addEventListener("load", markLoaded, { once: true });
+    element.addEventListener("error", markLoaded, { once: true });
   },
 );
 

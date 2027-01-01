@@ -7,10 +7,11 @@
 {{- end -}}
 <div class="sidebar-author">
   <img
-    data-src="{{ "avatar/" | relURL }}{{ $params.avatar }}"
-    data-sizes="auto"
+    src="{{ "avatar/" | relURL }}{{ $params.avatar }}"
+    loading="lazy"
+    decoding="async"
+    fetchpriority="low"
     alt="{{ $params.author }}"
-    class="lazyload"
   />
   <div class="sidebar-author-name">{{ $params.author }}</div>
   <div class="sidebar-description">{{ $params.description }}</div>

@@ -8,26 +8,29 @@
       <div class="article-nav-link-wrap left">
         {{- if and .PrevInSection.Params.cover (not (strings.HasPrefix .PrevInSection.Params.cover "rgb")) -}}
           <img
-            data-src="{{ .PrevInSection.Params.cover | relURL }}"
-            data-sizes="auto"
+            src="{{ .PrevInSection.Params.cover | relURL }}"
+            loading="lazy"
+            decoding="async"
+            fetchpriority="low"
             alt="{{ .PrevInSection.Title }}"
-            class="lazyload"
           />
         {{- else -}}
           {{- $covers := partial "helpers/randomCover.html" . -}}
           {{- if $covers -}}
             <img
-              data-src="{{ $covers | relURL }}"
-              data-sizes="auto"
+              src="{{ $covers | relURL }}"
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
               alt="{{ .PrevInSection.Title }}"
-              class="lazyload"
             />
           {{- else -}}
             <img
-              data-src="{{ .Site.Params.banner | relURL }}"
-              data-sizes="auto"
+              src="{{ .Site.Params.banner | relURL }}"
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
               alt="{{ .PrevInSection.Title }}"
-              class="lazyload"
             />
           {{- end -}}
         {{- end -}}
@@ -59,26 +62,29 @@
       <div class="article-nav-link-wrap right">
         {{- if and .NextInSection.Params.cover (not (strings.HasPrefix .NextInSection.Params.cover "rgb")) -}}
           <img
-            data-src="{{ .NextInSection.Params.cover | relURL }}"
-            data-sizes="auto"
+            src="{{ .NextInSection.Params.cover | relURL }}"
+            loading="lazy"
+            decoding="async"
+            fetchpriority="low"
             alt="{{ .NextInSection.Title }}"
-            class="lazyload"
           />
         {{- else -}}
           {{- $covers := partial "helpers/randomCover.html" . -}}
           {{- if $covers -}}
             <img
-              data-src="{{ $covers | relURL }}"
-              data-sizes="auto"
+              src="{{ $covers | relURL }}"
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
               alt="{{ .NextInSection.Title }}"
-              class="lazyload"
             />
           {{- else -}}
             <img
-              data-src="{{ .Site.Params.banner | relURL }}"
-              data-sizes="auto"
+              src="{{ .Site.Params.banner | relURL }}"
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
               alt="{{ .NextInSection.Title }}"
-              class="lazyload"
             />
           {{- end -}}
         {{- end -}}

@@ -30,26 +30,29 @@
             <div class="post-categories-cover">
               {{- if $v.cover -}}
                 <img
-                  data-src="{{ $v.cover | relURL }}"
-                  data-sizes="auto"
+                  src="{{ $v.cover | relURL }}"
+                  loading="lazy"
+                  decoding="async"
+                  fetchpriority="low"
                   alt="{{ $v.categories }}"
-                  class="lazyload"
                 />
               {{- else -}}
                 {{- $cover := partial "helpers/randomCover.html" $ctx -}}
                 {{- if $cover -}}
                   <img
-                    data-src="{{ $cover | relURL }}"
-                    data-sizes="auto"
+                    src="{{ $cover | relURL }}"
+                    loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
                     alt="{{ $v.categories }}"
-                    class="lazyload"
                   />
                 {{- else -}}
                   <img
-                    data-src="{{ $ctx.Site.Params.banner | relURL }}"
-                    data-sizes="auto"
+                    src="{{ $ctx.Site.Params.banner | relURL }}"
+                    loading="lazy"
+                    decoding="async"
+                    fetchpriority="low"
                     alt="{{ $v.categories }}"
-                    class="lazyload"
                   />
                 {{- end -}}
               {{- end -}}

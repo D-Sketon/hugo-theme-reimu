@@ -3,8 +3,6 @@
 {{- $js := hugo.Data.vendor.js -}}
 {{- $css := hugo.Data.vendor.css -}}
 
-{{- partial "helpers/cdnJs.html" (dict "name" "lazysizes" "ctx" .) }}
-
 {{- if $params.material_theme.enable -}}
   {{- partial "helpers/cdnJs.html" (dict "name" "material_theme" "ctx" .) -}}
 {{- end -}}
