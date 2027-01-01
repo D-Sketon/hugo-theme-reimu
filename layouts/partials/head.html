@@ -143,10 +143,6 @@
 {{- if and .Site.Params.gitalk.enable .Site.Params.gitalk.clientID .Site.Params.gitalk.clientSecret -}}
   {{- partial "helpers/cdnCss.html" (dict "name" "gitalk" "ctx" .) -}}
 {{- end -}}
-<!-- pace -->
-{{- if .Site.Params.pace.enable -}}
-  {{- partial "helpers/cdnJs.html" (dict "name" "pace" "ctx" .) -}}
-{{- end -}}
 <!-- aos -->
 {{- if .Site.Params.animation.enable -}}
   {{- partial "helpers/cdnCss.html" (dict "name" "aos" "ctx" .) -}}

@@ -373,26 +373,3 @@ a, .main-nav-icon, .popup-btn-close, button {
   border-radius: 10px;
   background-color: var(--red-3);
 }
-
-{{ if $params.pace.enable }}
-.pace {
-  pointer-events: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  user-select: none;
-}
-
-.pace-inactive {
-  display: none;
-}
-
-.pace .pace-progress {
-  position: fixed;
-  z-index: 2000;
-  top: 0;
-  right: 100%;
-  width: 100%;
-  height: 2px;
-  background: var(--red-1);
-}
-{{ end }}

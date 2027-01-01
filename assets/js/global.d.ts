@@ -25,15 +25,6 @@ declare global {
     selectors: string,
   ): NodeListOf<E>;
   /**
-   * Pace.js
-   *
-   * https://github.com/CodeByZach/pace
-   */
-  var Pace: {
-    on: (event: string, handler: () => void) => void;
-    sources: any[];
-  };
-  /**
    * AOS.js
    */
   type easingOptions =

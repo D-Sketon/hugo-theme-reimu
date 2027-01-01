@@ -697,10 +697,6 @@ live2d_widgets:
   enable: false
   position: left # left or right
 
-# https://github.com/CodeByZach/pace
-pace:
-  enable: true
-
 # Experimental
 # Please turn on pjax to use this feature
 player:
