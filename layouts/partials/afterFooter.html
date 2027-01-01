@@ -251,10 +251,6 @@
         pswp()
       </script>
       {{- partial "post/comment.html" . -}}
-      {{- if and (reflect.IsSlice .Site.Params.share) (in .Site.Params.share "weixin") -}}
-        {{- partial "helpers/cdnJs.html" (dict "name" "qrcode" "ctx" . "pjax" true "defer" true) -}}
-        {{- partial "helpers/cdnJs.html" (dict "name" "snapdom" "ctx" . "pjax" true "defer" true) -}}
-      {{- end -}}
     {{- end -}}
     {{- if .Params.math -}}
       {{- if .Site.Params.math.katex.enable -}}

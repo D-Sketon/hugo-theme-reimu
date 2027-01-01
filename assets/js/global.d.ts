@@ -160,6 +160,7 @@ declare global {
   var katexTagOverflowHandler: () => void;
 
   var safeImport: (url: string, integrity?: string) => Promise<any>;
+  var loadScriptOnce: (src: string, integrity?: string) => Promise<void>;
 
   interface Window {
     on: (

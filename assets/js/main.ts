@@ -214,6 +214,30 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
   }
 })();
 
+(window as any).loadScriptOnce = (() => {
+  const cache = new Map<string, Promise<void>>();
+  return (src: string, integrity?: string) => {
+    if (cache.has(src)) return cache.get(src)!;
+    const promise = new Promise<void>((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      if (integrity) {
+        script.integrity = integrity;
+        script.crossOrigin = "anonymous";
+      }
+      script.onload = () => resolve();
+      script.onerror = () => {
+        cache.delete(src);
+        script.remove();
+        reject(new Error(`Failed to load script: ${src}`));
+      };
+      document.head.appendChild(script);
+    });
+    cache.set(src, promise);
+    return promise;
+  };
+})();
+
 window.safeImport = async (url: string, integrity?: string) => {
   if (!integrity) {
     return import(url);

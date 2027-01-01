@@ -1,11 +1,22 @@
 {{- $shareMap := partial "helpers/shareLink.html" . -}}
+{{- $js := hugo.Data.vendor.js -}}
 
 <div class="share-wrapper">
   {{- range $share := .Site.Params.share -}}
     <a href="{{ index $shareMap $share }}" {{ if not (eq $share "weixin") }}target="_blank" rel="noopener noreferrer"{{ end }} title="{{ $.Title }}">
       <div class="share-icon icon icon-{{ $share }}">
         {{- if eq $share "weixin" -}}
-          <div id="share-weixin">
+          {{- $snapdomSrc := index (partial "helpers/vendorCdn.html" (dict "item" $js.snapdom "ctx" $)) 0 -}}
+          {{- $snapdomIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $js.snapdom)) 0 -}}
+          {{- $qrcodeSrc := index (partial "helpers/vendorCdn.html" (dict "item" $js.qrcode "ctx" $)) 0 -}}
+          {{- $qrcodeIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $js.qrcode)) 0 -}}
+          <div
+            id="share-weixin"
+            data-snapdom-src="{{ $snapdomSrc }}"
+            data-snapdom-integrity="{{ $snapdomIntegrity }}"
+            data-qrcode-src="{{ $qrcodeSrc }}"
+            data-qrcode-integrity="{{ $qrcodeIntegrity }}"
+          >
             <div class="share-weixin-dom">
               <div class="share-weixin-content">
                 <img id="share-weixin-banner"> 
