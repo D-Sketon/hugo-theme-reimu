@@ -236,35 +236,6 @@
       {{- partial "helpers/ts.html" (dict "source" "js/tabs.ts" "pjax" true "ctx" . "defer" true) -}}
       {{- partial "helpers/ts.html" (dict "source" "js/gallery.ts" "pjax" true "ctx" . "defer" true) -}}
       {{- partial "helpers/ts.html" (dict "source" "js/tagRoulette.ts" "pjax" true "ctx" . "defer" true) -}}
-      {{- $photoswipe_lightbox := index (partial "helpers/vendorCdn.html" (dict "item" $js.photoswipe_lightbox "ctx" $site)) 0 -}}
-      {{- $photoswipe_lightbox_integrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $js.photoswipe_lightbox)) 0 -}}
-      {{- $photoswipe := index (partial "helpers/vendorCdn.html" (dict "item" $js.photoswipe "ctx" $site)) 0 -}}
-      {{- $photoswipe_integrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $js.photoswipe)) 0 -}}
-      <script type="module" data-pjax>
-        {{- if (partial "helpers/vendorLocalCheck.html" $js.photoswipe_lightbox) -}}
-        import PhotoSwipeLightbox from '{{ $photoswipe_lightbox }}';
-        {{- else -}}
-        const PhotoSwipeLightbox = (await safeImport("{{ $photoswipe_lightbox }}", "{{ $photoswipe_lightbox_integrity }}")).default;
-        {{- end -}}
-        const initPswp = (gallery, children) => {
-          if (_$$(`${gallery} ${children}`).length > 0) {
-            new PhotoSwipeLightbox({
-              gallery,
-              children,
-              {{- if (partial "helpers/vendorLocalCheck.html" $js.photoswipe) -}}
-              pswpModule: () => import('{{ $photoswipe }}'),
-              {{- else -}}
-              pswpModule: () => safeImport("{{ $photoswipe }}", "{{ $photoswipe_integrity }}")
-              {{- end -}}
-            }).init();
-          }
-        }
-        const pswp = () => {
-          initPswp('.article-entry', 'a.article-gallery-item');
-          initPswp('.article-gallery', 'a.article-gallery-item');
-        }
-        pswp()
-      </script>
       {{- partial "post/comment.html" . -}}
     {{- end -}}
     {{- if .Params.math -}}

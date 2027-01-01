@@ -214,6 +214,31 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
   }
 })();
 
+(window as any).loadStyleOnce = (() => {
+  const cache = new Map<string, Promise<void>>();
+  return (href: string, integrity?: string) => {
+    if (cache.has(href)) return cache.get(href)!;
+    const promise = new Promise<void>((resolve, reject) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      if (integrity) {
+        link.integrity = integrity;
+        link.crossOrigin = "anonymous";
+      }
+      link.onload = () => resolve();
+      link.onerror = () => {
+        cache.delete(href);
+        link.remove();
+        reject(new Error(`Failed to load stylesheet: ${href}`));
+      };
+      document.head.appendChild(link);
+    });
+    cache.set(href, promise);
+    return promise;
+  };
+})();
+
 (window as any).loadScriptOnce = (() => {
   const cache = new Map<string, Promise<void>>();
   return (src: string, integrity?: string) => {

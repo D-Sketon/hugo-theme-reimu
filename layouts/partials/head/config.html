@@ -6,7 +6,18 @@
 {{- $base_url := .Site.BaseURL -}}
 {{- $anchor := .Site.Params.anchor -}}
 {{- $dm := partial "helpers/darkMode.html" . -}}
-{{- $siteConfig := dict "icon_font" $icon_font "clipboard" $clipboard "outdate" $outdate "anchor_icon" $anchor_icon "code_block" $code_block "base" $base_url "anchor" $anchor "dark_mode" $dm -}}
+{{- $pswpCssSrc := index (partial "helpers/vendorCdn.html" (dict "item" hugo.Data.vendor.css.photoswipe "ctx" .Site)) 0 -}}
+{{- $pswpCssIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" hugo.Data.vendor.css.photoswipe)) 0 -}}
+{{- $pswpLightboxSrc := index (partial "helpers/vendorCdn.html" (dict "item" hugo.Data.vendor.js.photoswipe_lightbox "ctx" .Site)) 0 -}}
+{{- $pswpLightboxIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" hugo.Data.vendor.js.photoswipe_lightbox)) 0 -}}
+{{- $pswpCoreSrc := index (partial "helpers/vendorCdn.html" (dict "item" hugo.Data.vendor.js.photoswipe "ctx" .Site)) 0 -}}
+{{- $pswpCoreIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" hugo.Data.vendor.js.photoswipe)) 0 -}}
+{{- $photoswipe := dict
+  "css" (dict "src" $pswpCssSrc "integrity" $pswpCssIntegrity)
+  "lightbox" (dict "src" $pswpLightboxSrc "integrity" $pswpLightboxIntegrity)
+  "core" (dict "src" $pswpCoreSrc "integrity" $pswpCoreIntegrity)
+-}}
+{{- $siteConfig := dict "icon_font" $icon_font "clipboard" $clipboard "outdate" $outdate "anchor_icon" $anchor_icon "code_block" $code_block "base" $base_url "anchor" $anchor "dark_mode" $dm "photoswipe" $photoswipe -}}
 {{- if hugo.IsMultilingual -}}
   {{- $i18nSlice := slice -}}
   {{- with .Rotate "language" -}}
