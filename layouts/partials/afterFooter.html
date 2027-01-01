@@ -31,6 +31,11 @@
 {{- partial "helpers/ts.html" (dict "source" "js/pjax_main.ts" "pjax" true "ctx" .) -}}
 
 {{- if $params.algolia_search.enable -}}
+  {{- $algoliaSrc := index (partial "helpers/vendorCdn.html" (dict "item" $js.algolia "ctx" $site)) 0 -}}
+  {{- $algoliaIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $js.algolia)) 0 -}}
+  {{- $instantsearchSrc := index (partial "helpers/vendorCdn.html" (dict "item" $js.instantsearch "ctx" $site)) 0 -}}
+  {{- $instantsearchIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $js.instantsearch)) 0 -}}
+  {{- $algoliaSearchScript := resources.Get "js/algolia_search.ts" | resources.ExecuteAsTemplate "js/algolia_search.ts" . | js.Build (dict "minify" hugo.IsProduction "targetPath" "js/algolia_search.js") -}}
   <script>
     var ALGOLIA_CONFIG = {
       logo: '{{ "images/algolia_logo.svg" | relURL }}',
@@ -48,10 +53,20 @@
         }
       }
     };
+    window.REIMU_SEARCH_CONFIG = {
+      type: "algolia",
+      script: "{{ $algoliaSearchScript.RelPermalink }}",
+      algolia: {
+        src: "{{ $algoliaSrc }}",
+        integrity: "{{ $algoliaIntegrity }}"
+      },
+      instantsearch: {
+        src: "{{ $instantsearchSrc }}",
+        integrity: "{{ $instantsearchIntegrity }}"
+      }
+    };
   </script>
-  {{- partial "helpers/cdnJs.html" (dict "name" "algolia" "ctx" . "defer" true) -}}
-  {{- partial "helpers/cdnJs.html" (dict "name" "instantsearch" "ctx" . "defer" true) -}}
-  {{- partial "helpers/ts.html" (dict "source" "js/algolia_search.ts" "ctx" .) -}}
+  {{- partial "helpers/ts.html" (dict "source" "js/search.ts" "ctx" . "defer" true) -}}
 {{- end -}}
 
 {{- if $params.firework.enable -}}
