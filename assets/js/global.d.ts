@@ -96,7 +96,6 @@ declare global {
   var instantsearch: any;
   var algoliasearch: any;
   var walineInstance: any;
-  var ClipboardJS: any;
   var Pjax: any;
   var QRCode: any;
   var snapdom: any;

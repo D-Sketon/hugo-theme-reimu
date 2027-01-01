@@ -100,10 +100,6 @@
     }
   });
 
-  if (!window.ClipboardJS) {
-    return;
-  }
-
   const getLocalizedText = (config, defaultText) => {
     if (typeof config === "string") return config;
     if (typeof config === "object") {
@@ -114,77 +110,97 @@
     return defaultText;
   };
 
+  const fallbackCopy = (value: string) => {
+    const isRTL = document.documentElement.getAttribute("dir") === "rtl";
+    const fakeElement = document.createElement("textarea");
+    // Prevent zooming on iOS
+    fakeElement.style.fontSize = "12pt";
+    fakeElement.style.border = "0";
+    fakeElement.style.padding = "0";
+    fakeElement.style.margin = "0";
+    fakeElement.style.position = "absolute";
+    fakeElement.style[isRTL ? "right" : "left"] = "-9999px";
+    fakeElement.style.top = `${window.pageYOffset || document.documentElement.scrollTop}px`;
+    fakeElement.setAttribute("readonly", "");
+    fakeElement.value = value;
+    document.body.appendChild(fakeElement);
+
+    fakeElement.select();
+    fakeElement.setSelectionRange(0, fakeElement.value.length);
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+    fakeElement.remove();
+    return copied;
+  };
+
+  const copyText = async (value: string) => {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {
+        // fall through to fallback
+      }
+    }
+    return fallbackCopy(value);
+  };
+
+  const showCopyTip = (trigger: HTMLElement, success: boolean) => {
+    const icon = success ? "icon-check" : "icon-times";
+    trigger.classList.add(icon);
+    trigger.classList.remove("icon-copy");
+    const clipboardConfig = window.siteConfig?.clipboard || {};
+    const tipText = success
+      ? getLocalizedText(
+          clipboardConfig.success,
+          "Copy successfully (*^▽^*)",
+        )
+      : getLocalizedText(clipboardConfig.fail, "Copy failed (ﾟ⊿ﾟ)ﾂ");
+    const tooltip = _$("#copy-tooltip") as HTMLElement;
+    tooltip.innerText = tipText;
+    tooltip.style.opacity = "1";
+    setTimeout(() => {
+      tooltip.style.opacity = "0";
+      trigger.classList.add("icon-copy");
+      trigger.classList.remove(icon);
+    }, 1000);
+  };
+
   // 代码复制
-  const clipboard = new ClipboardJS(".code-copy", {
-    text: (trigger) => {
-      let td =
-        trigger.parentNode.parentNode.parentNode.querySelector(
-          "tr td:last-of-type",
-        );
+  _$$(".code-copy").forEach((element) => {
+    element.off("click").on("click", async () => {
+      let td = element.parentNode.parentNode.parentNode.querySelector(
+        "tr td:last-of-type",
+      );
 
       if (!td) {
-        td = trigger.parentNode.parentNode.parentNode.querySelector("code");
+        td = element.parentNode.parentNode.parentNode.querySelector("code");
       }
 
       let selectedText = td?.innerText || "";
 
-      if (window.siteConfig.clipboard.copyright?.enable) {
+      if (window.siteConfig?.clipboard?.copyright?.enable) {
         if (
           selectedText.length >= window.siteConfig.clipboard.copyright?.count
         ) {
           selectedText +=
-              "\n\n" +
-              window.siteConfig.clipboard.copyright?.content || "";
+            "\n\n" +
+            (window.siteConfig.clipboard.copyright?.content ?? "");
         }
       }
-      return selectedText;
-    },
-  });
-  clipboard.on("success", (e) => {
-    e.trigger.classList.add("icon-check");
-    e.trigger.classList.remove("icon-copy");
-    const successConfig = window.siteConfig.clipboard.success;
-    const successText = getLocalizedText(
-      successConfig,
-      "Copy successfully (*^▽^*)",
-    );
-    _$("#copy-tooltip").innerText = successText;
-    _$("#copy-tooltip").style.opacity = "1";
-    setTimeout(() => {
-      _$("#copy-tooltip").style.opacity = "0";
-      e.trigger.classList.add("icon-copy");
-      e.trigger.classList.remove("icon-check");
-    }, 1000);
-    e.clearSelection();
-  });
 
-  clipboard.on("error", (e) => {
-    e.trigger.classList.add("icon-times");
-    e.trigger.classList.remove("icon-copy");
-    const failConfig = window.siteConfig.clipboard.fail;
-    const failText = getLocalizedText(
-      failConfig,
-      "Copy failed (ﾟ⊿ﾟ)ﾂ",
-    );
-    _$("#copy-tooltip").innerText = failText;
-    _$("#copy-tooltip").style.opacity = "1";
-    setTimeout(() => {
-      _$("#copy-tooltip").style.opacity = "0";
-      e.trigger.classList.add("icon-copy");
-      e.trigger.classList.remove("icon-times");
-    }, 1000); 
+      const copied = selectedText ? await copyText(selectedText) : false;
+      showCopyTip(element, copied);
+      if (copied) {
+        element.focus({ preventScroll: true });
+        window.getSelection()?.removeAllRanges();
+      }
+    });
   });
-
-  // clear clipboard when pjax:send
-  if (window.Pjax) {
-    window.addEventListener(
-      "pjax:send",
-      () => {
-        clipboard.destroy();
-      },
-      { once: true },
-    );
-  }
 
   // Since we add code-closed class to the figure element, we need to refresh AOS
   window.AOS?.refresh();
