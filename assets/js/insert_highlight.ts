@@ -20,19 +20,17 @@
     if (!element.querySelector(".code-figcaption")) {
       element.insertAdjacentHTML("afterbegin", codeFigcaption);
     }
-    if (expandThreshold !== undefined) {
-      if (
-        expandThreshold === false ||
-        (typeof expandThreshold === "number" &&
-          element.querySelectorAll("code[data-lang] .line").length >
-            expandThreshold)
-      ) {
-        element.classList.add("code-closed");
-        // force rerender element to refresh AOS
-        element.style.display = "none";
-        void element.offsetWidth;
-        element.style.display = "";
-      }
+    if (
+      expandThreshold === false ||
+      (typeof expandThreshold === "number" &&
+        element.querySelectorAll("code[data-lang] .line").length >
+          expandThreshold)
+    ) {
+      element.classList.add("code-closed");
+      // force rerender element to refresh AOS
+      element.style.display = "none";
+      void element.offsetWidth;
+      element.style.display = "";
     }
     const codeFigcaptionBottom = element.querySelector(
       ".code-figcaption-bottom",
@@ -86,8 +84,7 @@
       return;
     }
     const langName = codeLanguage
-      .replace("line-numbers", "")
-      .replace("language-", "")
+      .replace(/line-numbers|language-/g, "")
       .trim()
       .toUpperCase();
 
@@ -114,13 +111,15 @@
     const isRTL = document.documentElement.getAttribute("dir") === "rtl";
     const fakeElement = document.createElement("textarea");
     // Prevent zooming on iOS
-    fakeElement.style.fontSize = "12pt";
-    fakeElement.style.border = "0";
-    fakeElement.style.padding = "0";
-    fakeElement.style.margin = "0";
-    fakeElement.style.position = "absolute";
-    fakeElement.style[isRTL ? "right" : "left"] = "-9999px";
-    fakeElement.style.top = `${window.pageYOffset || document.documentElement.scrollTop}px`;
+    Object.assign(fakeElement.style, {
+      fontSize: "12pt",
+      border: "0",
+      padding: "0",
+      margin: "0",
+      position: "absolute",
+      [isRTL ? "right" : "left"]: "-9999px",
+      top: `${window.pageYOffset || document.documentElement.scrollTop}px`,
+    });
     fakeElement.setAttribute("readonly", "");
     fakeElement.value = value;
     document.body.appendChild(fakeElement);

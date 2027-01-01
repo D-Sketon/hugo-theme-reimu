@@ -1,117 +1,91 @@
-function loadScripts(scripts: HTMLScriptElement[], index: number) {
-  if (index < scripts.length) {
-    const script = scripts[index];
+async function loadScripts(scripts: HTMLScriptElement[]) {
+  for (const script of scripts) {
     const src = script.getAttribute("src");
-
-    const loadScript = (scriptContent?: string) => {
-      return new Promise<void>((resolve, reject) => {
-        const scriptElement = document.createElement("script");
-        if (script.type) {
-          scriptElement.type = script.type;
-        }
-        if (script.src) {
-          scriptElement.src = script.src;
-          if (script.integrity) {
-            scriptElement.integrity = script.integrity;
-          }
-          if (script.crossOrigin) {
-            scriptElement.crossOrigin = script.crossOrigin;
-          }
+    const scriptElement = document.createElement("script");
+    if (script.type) scriptElement.type = script.type;
+    if (src) {
+      scriptElement.src = script.src;
+      if (script.integrity) scriptElement.integrity = script.integrity;
+      if (script.crossOrigin) scriptElement.crossOrigin = script.crossOrigin;
+    } else {
+      scriptElement.text = script.text;
+    }
+    try {
+      await new Promise<void>((resolve, reject) => {
+        if (src) {
           scriptElement.onload = resolve as any;
           scriptElement.onerror = reject;
         }
-        if (scriptContent) {
-          scriptElement.text = scriptContent;
-        }
         document.head.appendChild(scriptElement);
-        if (!script.src) {
-          resolve();
-        }
+        if (!src) resolve();
       });
-    };
-
-    (src ? loadScript() : loadScript(script.text))
-      .then(() => loadScripts(scripts, index + 1))
-      .catch((error) => {
-        console.error(
-          `Failed to load script: ${src || "inline script"}`,
-          error,
-        );
-        loadScripts(scripts, index + 1);
-      });
+    } catch (error) {
+      console.error(`Failed to load script: ${src || "inline script"}`, error);
+    }
   }
 }
 if (window.Pjax) {
   Pjax.prototype.getElements = function () {
     const i18nLanguages = window.siteConfig.i18n_languages;
-    const baseUrl = window.siteConfig.base;
-    let basePathname = new URL(baseUrl).pathname;
-    if (!basePathname.endsWith("/")) {
-      basePathname += "/";
-    }
+    const basePathname = new URL(window.siteConfig.base).pathname.replace(
+      /\/?$/,
+      "/",
+    );
     const currentUrl = window.location.href;
     const currentPathname = new URL(currentUrl).pathname.replace(
       basePathname,
       "",
     );
-    const aLinks = document.querySelectorAll("a[href]");
+    const getLangIndex = (pathname: string) =>
+      i18nLanguages.findIndex((lang: any) => pathname.startsWith(lang.lang));
+    const currentLang = i18nLanguages ? getLangIndex(currentPathname) : 0;
     const pjaxLinks = [];
-    for (let i = 0; i < aLinks.length; i++) {
-      const aLink = aLinks[i];
-      const aLinkHref = aLink.getAttribute("href");
-      const isExternal =
-        aLink.getAttribute("target") === "_blank" ||
-        aLink.getAttribute("rel")?.includes("noopener");
+
+    for (const aLink of document.querySelectorAll("a[href]")) {
+      const aLinkHref = aLink.getAttribute("href") || "";
       if (
-        isExternal ||
-        aLinkHref.startsWith("mailto:") ||
-        aLinkHref.startsWith("tel:") ||
-        aLinkHref.startsWith("javascript:") ||
-        aLinkHref.startsWith("data:") ||
-        aLinkHref.startsWith("vbscript:")
+        aLink.target === "_blank" ||
+        aLink.rel?.includes("noopener") ||
+        /^(mailto|tel|javascript|data|vbscript):/.test(aLinkHref)
       ) {
         continue;
       }
       if (!i18nLanguages) {
-        // 多语言功能未打开
         pjaxLinks.push(aLink);
         continue;
       }
-      const absoluteUrl = new URL(aLinkHref, currentUrl).href;
-      const absolutePathname = new URL(absoluteUrl).pathname.replace(
+
+      const absolutePathname = new URL(aLinkHref, currentUrl).pathname.replace(
         basePathname,
         "",
       );
-      if (!absolutePathname || !currentPathname) {
+      if (
+        !absolutePathname ||
+        !currentPathname ||
+        currentLang === getLangIndex(absolutePathname)
+      ) {
         pjaxLinks.push(aLink);
-        continue;
-      }
-      const currentLangIndex = i18nLanguages.findIndex((lang) =>
-        currentPathname.startsWith(lang.lang),
-      );
-      if (currentLangIndex > -1) {
-        // 当前属于多语言站点
-        const absoluteLangIndex = i18nLanguages.findIndex((lang) =>
-          absolutePathname.startsWith(lang.lang),
-        );
-        if (absoluteLangIndex === currentLangIndex) {
-          // 同一语言站点，可以使用 pjax
-          pjaxLinks.push(aLink);
-        }
-      } else {
-        // 当前属于默认语言站点
-        const absoluteLangIndex = i18nLanguages.findIndex((lang) =>
-          absolutePathname.startsWith(lang.lang),
-        );
-        if (absoluteLangIndex === -1) {
-          // 同一语言站点，可以使用 pjax
-          pjaxLinks.push(aLink);
-        }
       }
     }
     return pjaxLinks;
   };
 }
+
+const classSwitch = function (oldEl, newEl) {
+  oldEl.className = newEl.className;
+  this.onSwitch();
+};
+
+const scriptSwitch = (useInnerHTML: boolean) =>
+  function (oldEl, newEl) {
+    loadScripts([...newEl.querySelectorAll("script")]);
+    if (useInnerHTML) {
+      oldEl.innerHTML = newEl.innerHTML;
+    } else {
+      oldEl.outerHTML = newEl.outerHTML;
+    }
+    this.onSwitch();
+  };
 window.Pjax &&
   new window.Pjax({
     selectors: [
@@ -130,30 +104,13 @@ window.Pjax &&
       "#i18n-nav",
     ],
     switches: {
-      ".sidebar-wrapper-container": function (oldEl, newEl) {
-        oldEl.className = newEl.className;
-        this.onSwitch();
-      },
-      "#content": function (oldEl, newEl) {
-        // for sidebar change
-        oldEl.className = newEl.className;
-        this.onSwitch();
-      },
+      ".sidebar-wrapper-container": classSwitch,
+      "#content": classSwitch,
       "#header-title": Pjax.switches.outerHTML,
       "#subtitle-wrap": Pjax.switches.outerHTML,
-      "#main": function (oldEl, newEl) {
-        const scripts = [...newEl.querySelectorAll("script")];
-        loadScripts(scripts, 0);
-        oldEl.outerHTML = newEl.outerHTML;
-        this.onSwitch();
-      },
+      "#main": scriptSwitch(false),
       "#mobile-nav": Pjax.switches.outerHTML,
-      "#lazy-script": function (oldEl, newEl) {
-        const scripts = [...newEl.querySelectorAll("script")];
-        loadScripts(scripts, 0);
-        oldEl.innerHTML = newEl.innerHTML;
-        this.onSwitch();
-      },
+      "#lazy-script": scriptSwitch(true),
     },
     cacheBust: false,
   });
@@ -161,33 +118,29 @@ window.Pjax &&
 window.addEventListener("pjax:success", () => {
   _$$("script[data-pjax]").forEach((element) => {
     const {
-      textContent,
-      parentNode,
-      id,
-      className,
-      type,
       src,
-      dataset,
-      integrity,
+      onload,
       crossOrigin,
+      integrity,
+      className,
+      id,
+      type,
     } = element as HTMLScriptElement;
-    const code = textContent || "";
     const script = document.createElement("script");
-
     id && (script.id = id);
     className && (script.className = className);
     type && (script.type = type);
-    dataset.pjax !== undefined && (script.dataset.pjax = "");
+    script.dataset.pjax = "";
+    onload && (script.onload = onload);
     integrity && (script.integrity = integrity);
     crossOrigin && (script.crossOrigin = crossOrigin);
-
     if (src) {
       script.src = src;
-      script.async = false; // Force synchronous loading of peripheral JS
-    } else if (code) {
-      script.textContent = code;
+      script.async = false;
+    } else {
+      script.textContent = element.textContent || "";
     }
-    parentNode?.replaceChild(script, element);
+    element.replaceWith(script);
   });
 });
 window.addEventListener("pjax:complete", () => {
