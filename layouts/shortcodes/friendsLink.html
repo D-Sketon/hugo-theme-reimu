@@ -4,61 +4,38 @@
   {{- $friends = shuffle $friends -}}
 {{- end -}}
 
-{{- define "friend-standard" -}}
-  <div class="friend-item-wrap">
-    <a href="{{ .url }}" rel="noopener nofollow noreferrer" target="_blank"></a>
-    <div class="friend-icon-wrap">
-      <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" />
-    </div>
-    <div class="friend-info-wrap">
-      <div class="friend-name-row">
-        <div class="friend-name">{{ .name }}</div>
-        {{- if .badge }}<span class="friend-badge">{{ .badge }}</span>{{- end }}
-      </div>
-      <div class="friend-desc">{{ .desc }}</div>
-      {{- if .remark }}<div class="friend-remark">{{ .remark }}</div>{{ end }}
-    </div>
-  </div>
-{{- end -}}
-
-{{- define "friend-compact" -}}
-  <div class="friend-item-wrap compact">
-    <a href="{{ .url }}" rel="noopener nofollow noreferrer" target="_blank"></a>
-    <div class="friend-icon-wrap compact">
-      <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" />
-    </div>
-    <div class="friend-info-wrap compact">
-      <div class="friend-name compact">{{ .name }}</div>
-      <div class="friend-desc compact">{{ .desc }}</div>
-    </div>
-  </div>
-{{- end -}}
-
-{{- define "friend-detailed" -}}
-  <div class="friend-item-wrap detailed">
-    <a href="{{ .url }}" rel="noopener nofollow noreferrer" target="_blank"></a>
-    <div class="friend-icon-wrap detailed">
-      <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" />
-    </div>
-    <div class="friend-info-wrap detailed">
-      <div class="friend-name-row">
-        <div class="friend-name detailed">{{ .name }}</div>
-        {{- if .badge }}<span class="friend-badge detailed">{{ .badge }}</span>{{ end }}
-      </div>
-      <div class="friend-desc detailed">{{ .desc }}</div>
-      {{- if .remark }}<div class="friend-remark detailed">{{ .remark }}</div>{{ end }}
-    </div>
-  </div>
-{{- end -}}
-
 <div class="friend-wrap{{ if eq $style "compact" }} compact{{ end }}{{ if eq $style "detailed" }} detailed{{ end }}" data-aos="zoom-in">
   {{- range $friends -}}
     {{- if eq $style "compact" -}}
-      {{- template "friend-compact" . -}}
-    {{- else if eq $style "detailed" -}}
-      {{- template "friend-detailed" . -}}
+      <div class="friend-item-wrap compact">
+        <a href="{{ .url }}" rel="noopener nofollow noreferrer" target="_blank"></a>
+        <div class="friend-icon-wrap compact">
+          <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" />
+        </div>
+        <div class="friend-info-wrap compact">
+          <div class="friend-name compact">{{ .name }}</div>
+          <div class="friend-desc compact">{{ .desc }}</div>
+        </div>
+      </div>
     {{- else -}}
-      {{- template "friend-standard" . -}}
+      {{- $cls := "" -}}
+      {{- if eq $style "detailed" -}}
+        {{- $cls = " detailed" -}}
+      {{- end -}}
+      <div class="friend-item-wrap{{ $cls }}">
+        <a href="{{ .url }}" rel="noopener nofollow noreferrer" target="_blank"></a>
+        <div class="friend-icon-wrap{{ $cls }}">
+          <img class="no-lightbox" src="{{ .image }}" alt="{{ .name }}" />
+        </div>
+        <div class="friend-info-wrap{{ $cls }}">
+          <div class="friend-name-row">
+            <div class="friend-name{{ $cls }}">{{ .name }}</div>
+            {{- if .badge }}<span class="friend-badge{{ $cls }}">{{ .badge }}</span>{{- end }}
+          </div>
+          <div class="friend-desc{{ $cls }}">{{ .desc }}</div>
+          {{- if .remark }}<div class="friend-remark{{ $cls }}">{{ .remark }}</div>{{ end }}
+        </div>
+      </div>
     {{- end -}}
   {{- end -}}
 </div>
