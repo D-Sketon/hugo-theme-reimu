@@ -388,13 +388,45 @@
 </script>
 
 {{- if $params.player.aplayer.enable -}}
-  {{- if not $params.player.meting.enable -}}
-    <script>
-    var setupAPlayer = () => {
-      if (!{{ $params.player.disable_on_mobile | default false }} || !window.matchMedia('(max-width: 768px)').matches) {
+  {{- $aplayerCssSrc := index (partial "helpers/vendorCdn.html" (dict "item" $css.aplayer "ctx" $site)) 0 -}}
+  {{- $aplayerCssIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $css.aplayer)) 0 -}}
+  {{- $aplayerSrc := index (partial "helpers/vendorCdn.html" (dict "item" $js.aplayer "ctx" $site)) 0 -}}
+  {{- $aplayerIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $js.aplayer)) 0 -}}
+  {{- $metingSrc := index (partial "helpers/vendorCdn.html" (dict "item" $js.meting "ctx" $site)) 0 -}}
+  {{- $metingIntegrity := index (partial "helpers/vendorCdnIntegrity.html" (dict "item" $js.meting)) 0 -}}
+  <script>
+    (() => {
+      const playerConfig = {
+        disableOnMobile: {{ $params.player.disable_on_mobile | default false }},
+        css: {
+          src: "{{ $aplayerCssSrc }}",
+          integrity: "{{ $aplayerCssIntegrity }}",
+        },
+        aplayer: {
+          src: "{{ $aplayerSrc }}",
+          integrity: "{{ $aplayerIntegrity }}",
+        },
+        {{- if $params.player.meting.enable }}
+        meting: {
+          src: "{{ $metingSrc }}",
+          integrity: "{{ $metingIntegrity }}",
+        },
+        metingApi: "{{ $params.player.meting.meting_api }}",
+        {{- end }}
+      };
+
+      if (playerConfig.disableOnMobile && window.matchMedia("(max-width: 768px)").matches) {
+        return;
+      }
+
+      if (window.__reimuPlayerInitialized) return;
+      window.__reimuPlayerInitialized = true;
+
+      const setupAPlayer = () => {
+        {{- if not $params.player.meting.enable }}
         const isMobile = window.matchMedia('(max-width: 959px)').matches;
         if (isMobile) {
-        const aplayer = _$('#aplayer');
+          const aplayer = _$('#aplayer');
           if (aplayer) {
             const aside = aplayer.parentNode?.parentNode;
             if (aside?.tagName === 'ASIDE') {
@@ -405,26 +437,20 @@
           }
         }
         new APlayer({
-            theme: "var(--color-link)",
-            container: document.getElementById('aplayer'),
-            audio: JSON.parse({{ $params.player.aplayer.options.audio | jsonify }}) || [],
-            fixed: isMobile ? true : ({{ $params.player.aplayer.options.fixed }} || false),
-            autoplay: {{ $params.player.aplayer.options.autoplay }} || false,
-            loop: '{{ $params.player.aplayer.options.loop }}' || 'all',
-            order: '{{ $params.player.aplayer.options.order }}' || 'list',
-            preload: '{{ $params.player.aplayer.options.preload }}' || 'auto',
-            volume: {{ $params.player.aplayer.options.volume }} ?? 0.7,
-            mutex: {{ $params.player.aplayer.options.mutex }} ?? true,
-            listFolded: {{ $params.player.aplayer.options.listFolded }} || false,
-            lrcType: {{ $params.player.aplayer.options.lrcType }} || 0,
+          theme: "var(--color-link)",
+          container: document.getElementById('aplayer'),
+          audio: JSON.parse({{ $params.player.aplayer.options.audio | jsonify }}) || [],
+          fixed: isMobile ? true : ({{ $params.player.aplayer.options.fixed }} || false),
+          autoplay: {{ $params.player.aplayer.options.autoplay }} || false,
+          loop: '{{ $params.player.aplayer.options.loop }}' || 'all',
+          order: '{{ $params.player.aplayer.options.order }}' || 'list',
+          preload: '{{ $params.player.aplayer.options.preload }}' || 'auto',
+          volume: {{ $params.player.aplayer.options.volume }} ?? 0.7,
+          mutex: {{ $params.player.aplayer.options.mutex }} ?? true,
+          listFolded: {{ $params.player.aplayer.options.listFolded }} || false,
+          lrcType: {{ $params.player.aplayer.options.lrcType }} || 0,
         });
-      }
-    }
-    </script>
-  {{- else -}}
-    <script>
-    var setupAPlayer = () => {
-      if (!{{ $params.player.disable_on_mobile | default false }} || !window.matchMedia('(max-width: 768px)').matches) {
+        {{- else }}
         if (window.matchMedia('(max-width: 959px)').matches) {
           const meting = _$('meting-js');
           if (meting) {
@@ -436,17 +462,42 @@
             }
           }
         }
+        {{- end }}
+      };
+
+      const initPlayer = async () => {
+        try {
+          await Promise.all([
+            loadStyleOnce(playerConfig.css.src, playerConfig.css.integrity).catch(() => {}),
+            loadScriptOnce(playerConfig.aplayer.src, playerConfig.aplayer.integrity),
+          ]);
+          setupAPlayer();
+          {{- if $params.player.meting.enable }}
+          if (playerConfig.metingApi) {
+            window.meting_api = playerConfig.metingApi;
+          }
+          await loadScriptOnce(playerConfig.meting.src, playerConfig.meting.integrity);
+          {{- end }}
+        } catch (error) {
+          console.error(error);
+        }
+      };
+
+      const startPlayer = () => {
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(initPlayer, { timeout: 2000 });
+        } else {
+          setTimeout(initPlayer, 0);
+        }
+      };
+
+      if (document.readyState === "complete") {
+        startPlayer();
+      } else {
+        window.addEventListener("load", startPlayer, { once: true });
       }
-    };
-    {{- if $params.player.meting.meting_api -}}
-      var meting_api = '{{ $params.player.meting.meting_api }}';
-    {{- end -}}
-    </script>
-  {{- end -}}
-  {{- partial "helpers/cdnJs.html" (dict "name" "aplayer" "ctx" . "defer" true "onload" "setupAPlayer()") -}}
-    {{- if $params.player.meting.enable -}}
-    {{- partial "helpers/cdnJs.html" (dict "name" "meting" "ctx" . "defer" true) -}}
-  {{- end -}}
+    })();
+  </script>
 {{- end -}}
 
 {{- if .Site.Params.pangu.enable -}}
