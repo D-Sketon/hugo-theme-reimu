@@ -6,43 +6,17 @@
 
 {{- $inputTags := .Get "tags" | default "点击按钮抽取标签,标签轮盘,带有模糊效果,好想睡觉" -}}
 {{- $icon := .Get "icon" | default "🕹️" -}}
+{{- $tags := slice -}}
+{{- range split $inputTags "," -}}
+	{{- $tag := strings.TrimSpace . -}}
+	{{- if $tag -}}
+		{{- $tags = $tags | append $tag -}}
+	{{- end -}}
+{{- end -}}
 
-<div class="roll">
-    <div class="roll-button" onclick="rollTagRoulette()">{{ $icon }}</div>
-    <div class="roll-tags"><span class="ready removing"></span></div>
+<div class="roll" data-tags="{{ delimit $tags "," }}">
+	<div class="roll-button">{{ $icon }}</div>
+	<div class="roll-tags"><span class="ready removing"></span></div>
 </div>
-
-<script>
-var rollTagRoulette = () => {
-    // 当你看到这行字，你知道我要说什么吧。
-    var tags = {{ $inputTags }}.split(",");
-    var tag = document.querySelector('.roll-tags');
-    tag.innerHTML = '';
-
-    var interval = setInterval(function () {
-        var span = document.createElement('span');
-        span.classList.add('ready');
-        span.classList.add('blur');
-        span.innerText = tags[Math.floor(Math.random() * tags.length)];
-        tag.appendChild(span);
-        spans = tag.querySelectorAll('span');
-        for (var i = 0; i < spans.length; i++) {
-            spans[i].classList.add('removing');
-        }
-    }, 200);
-    
-    setTimeout(function () {
-        clearInterval(interval);
-        for (var i = 0; i < spans.length-1; i++) {
-            tag.removeChild(spans[i]);
-        }
-        setTimeout(function () {
-            spans[spans.length-1].classList.remove('blur');
-        }, 100);
-    }, 1000);
-}
-
-rollTagRoulette(); // 页面加载时自动触发一次滚动
-</script>
 
 {{- partial "helpers/scss.html" (dict "source" "css/tag-roulette.scss" "temp" "tag-roulette.scss" "target" "css/tag-roulette.css" "ctx" . "async" true) -}}
